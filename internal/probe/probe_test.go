@@ -97,6 +97,11 @@ func TestNewDefaultsTimeout(t *testing.T) {
 
 func TestDoTLSAndInsecure(t *testing.T) {
 	ts := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		// Delay past any OS timer tick (Windows coarse time.Now()
+		// granularity measured Total == TLS once in CI), so the
+		// total-vs-TLS ordering below is deterministic, not a
+		// race against clock resolution.
+		time.Sleep(20 * time.Millisecond)
 		_, _ = w.Write([]byte("secure"))
 	}))
 	defer ts.Close()
